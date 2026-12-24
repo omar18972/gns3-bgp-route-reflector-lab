@@ -92,7 +92,25 @@ ip route 29.29.29.29 255.255.255.255 1.1.1.1
 
 ## Test results
 
-The router configurations were translated to FRRouting and run in an emulated copy of this topology. This checks the design and addressing, not Cisco IOS itself.
+### On GNS3 with Cisco IOS
+
+Run on 24 December 2026 with GNS3 2.2.54 and the IOS images listed in [Running the lab](#running-the-lab).
+
+| Test | Run on | Result |
+|---|---|---|
+| `show ip ospf neighbor` | Provider | R3 and R4 are FULL |
+| `show ip bgp summary` | Provider | Four sessions established: R3, R4, R5 and R6 |
+| `clear ip bgp *` | Provider | All four sessions came back within about 10 seconds |
+| `show ip bgp 10.0.0.0/24` | R3 | Next hop 40.40.40.40, Originator 40.40.40.40, Cluster list 90.90.90.90 |
+| `show ip bgp` | R1 | 10.0.0.0/24 is valid and best (`*>`) |
+| `ping 10.0.0.2` | PC1 | Passed |
+| `ping 8.0.0.2` | PC2 | Passed |
+
+Router failures were not tested on GNS3.
+
+### In an FRRouting emulation
+
+The router configurations were also translated to FRRouting and run in an emulated copy of this topology. This checks the design and addressing, not Cisco IOS itself.
 
 | Test | Result |
 |---|---|
