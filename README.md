@@ -54,6 +54,7 @@ Route reflector and peer group on `Provider`:
 router bgp 2
  neighbor Tal peer-group
  neighbor Tal remote-as 2
+ neighbor Tal update-source Loopback0
  neighbor Tal route-reflector-client
  neighbor Tal next-hop-self
  neighbor 30.30.30.30 peer-group Tal
@@ -86,14 +87,27 @@ ip route 29.29.29.29 255.255.255.255 1.1.1.1
 
 ## Notes
 
-- `Provider` does not set `update-source Loopback0` for the peer group. The clients do, so they can open the sessions. Adding `neighbor Tal update-source Loopback0` would let either side start them.
+- `Provider` is the only route reflector. If it fails, R3 and R4 stop exchanging AS 1 and AS 3 routes even though R5 and R6 still connect them. A second reflector would remove this single point of failure.
 - The diagram marks AS 1 and AS 3 as `ospf`, but the saved configurations of R1 and R2 use only BGP and a static route. It also labels the R3–R5 link `2.2.2.2/30`; the network is `2.2.2.0/30`.
+
+## Test results
+
+The router configurations were translated to FRRouting and run in an emulated copy of this topology. This checks the design and addressing, not Cisco IOS itself.
+
+| Test | Result |
+|---|---|
+| eBGP and iBGP sessions | Established |
+| 10.0.0.0/24 on R3 | Next hop 40.40.40.40, reflected by 90.90.90.90 |
+| PC1 to PC2 ping | Passed |
+| Same ping with R5 down | Passed |
+| Same ping with R5 and R6 down | Passed |
+| Same ping with Provider down | Failed, as described in [Notes](#notes) |
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `configs/` | Saved startup configuration of each router, named by hostname |
+| `configs/` | Startup configuration of each router, named by hostname |
 | `gns3/` | GNS3 project, with the same configurations in the folders GNS3 expects |
 | `images/` | Topology diagram |
 
